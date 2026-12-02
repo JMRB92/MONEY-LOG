@@ -6,25 +6,27 @@
   <meta name="theme-color" content="#0c1422">
   <meta name="description" content="MONEY LOG: controla tus cuentas, ingresos, gastos, ahorros y presupuestos sin registros ni servidores.">
   <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
-  <link rel="icon" href="./icon.svg?v=102r2" type="image/svg+xml">
-  <link rel="manifest" href="./manifest.webmanifest?v=102r2">
-  <link rel="stylesheet" href="./styles.css?v=102r2">
-  <title>MONEY LOG v1.02 — Finanzas personales</title>
-  <script src="./app.js?v=102r2" defer></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="icon" href="./icon.svg?v=103r1" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-180.png?v=103r1">
+  <link rel="manifest" href="./manifest.webmanifest?v=103r1">
+  <link rel="stylesheet" href="./styles.css?v=103r1">
+  <title>MONEY LOG v1.03 — Finanzas personales</title>
+  <script src="./app.js?v=103r1" defer></script>
 </head>
 <body>
   <header class="site-header">
     <div class="header-main wrap">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">€</span><div><strong>MONEY <em>LOG</em></strong><small>Tu dinero, bajo control · <b>v1.02</b></small></div></div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">€</span><div><strong>MONEY <em>LOG</em></strong><small>Tu dinero, bajo control · <b>v1.03</b></small></div></div>
       <div class="header-actions"><button type="button" id="guideBtn" class="small-btn" title="Guía rápida de la aplicación">❔ <span>Guía</span></button><button type="button" id="themeBtn" class="small-btn" title="Cambiar modo claro/oscuro" aria-label="Cambiar modo claro y oscuro">☀ / ☾</button></div>
     </div>
     <nav id="nav" class="nav wrap" aria-label="Secciones principales"></nav>
   </header>
   <main class="wrap main" id="app" tabindex="-1"><p class="muted">Cargando aplicación…</p></main>
-  <footer>Datos guardados solo en este dispositivo · Haz copias de seguridad periódicas · MONEY LOG v1.02</footer>
+  <footer>Datos guardados solo en este dispositivo · Haz copias de seguridad periódicas · MONEY LOG v1.03</footer>
   <dialog id="formDlg" class="dialog"><div class="dialog-top"><h2 id="formTitle"></h2><button type="button" class="icon-close" id="formClose" aria-label="Cerrar formulario">×</button></div><p id="formHint" class="muted"></p><form id="editForm"><div id="formFields"></div><div class="dialog-actions"><button type="button" id="formCancel">Cancelar</button><button class="primary" type="submit">Guardar</button></div></form></dialog>
   <dialog id="helpDlg" class="dialog"><div class="dialog-top"><h2 id="helpTitle"></h2><button type="button" class="icon-close" id="helpClose" aria-label="Cerrar información">×</button></div><p id="helpDesc" class="dialog-copy"></p><div class="dialog-actions"><button type="button" class="primary" id="helpOkay">Entendido</button></div></dialog>
-  <dialog id="guideDlg" class="dialog"><div class="dialog-top"><h2>Empieza a usar MONEY LOG</h2><button type="button" class="icon-close" id="guideClose" aria-label="Cerrar guía">×</button></div><ol class="guide-list"><li><strong>Configura tu cuenta.</strong> En Cuentas, introduce tu cuenta bancaria o efectivo con el saldo inicial real.</li><li><strong>Registra movimientos.</strong> Cada pago es un Gasto y cada cobro es un Ingreso. Si mueves dinero entre tus cuentas, utiliza Transferencia.</li><li><strong>Organiza tus finanzas.</strong> Usa Categorías y Presupuestos para controlar gastos. Configura Recurrentes para cobros y pagos habituales.</li><li><strong>Revisa y guarda.</strong> Consulta Estadísticas y crea una copia JSON en Informes con cierta frecuencia.</li></ol><p class="notice">Los movimientos recurrentes se generan al abrir la aplicación, no mientras esté cerrada. Las metas son informativas y no mueven dinero.</p><div class="dialog-actions"><button class="primary" type="button" id="guideOkay">Empezar</button></div></dialog>
+  <dialog id="guideDlg" class="dialog"><div class="dialog-top"><h2>Empieza a usar MONEY LOG</h2><button type="button" class="icon-close" id="guideClose" aria-label="Cerrar guía">×</button></div><ol class="guide-list"><li><strong>Configura tu cuenta.</strong> En Cuentas, introduce tu cuenta bancaria o efectivo con el saldo inicial real.</li><li><strong>Registra movimientos.</strong> Cada pago es un Gasto y cada cobro es un Ingreso. Si mueves dinero entre tus cuentas, utiliza Transferencia.</li><li><strong>Organiza tus finanzas.</strong> Usa Categorías y Presupuestos para controlar gastos. Configura Recurrentes para revisar cobros y pagos previstos.</li><li><strong>Revisa y guarda.</strong> Consulta Estadísticas y crea una copia JSON en Informes con cierta frecuencia.</li></ol><p class="notice">Los vencimientos recurrentes necesitan tu confirmación y no modifican el saldo automáticamente. Las metas son informativas y no mueven dinero.</p><div class="dialog-actions"><button class="primary" type="button" id="guideOkay">Empezar</button></div></dialog>
   <input id="restoreFile" type="file" accept=".json,application/json" hidden>
 </body>
 </html>

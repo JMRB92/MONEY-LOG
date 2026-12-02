@@ -1,0 +1,8 @@
+{
+  "name": "money-log",
+  "version": "1.3.0",
+  "private": true,
+  "description": "Finanzas personales locales, privadas y sin backend",
+  "scripts": { "test": "node --check app.js && node --check sw.js && node qa/test_assets.mjs" },
+  "engines": { "node": ">=20" }
+}

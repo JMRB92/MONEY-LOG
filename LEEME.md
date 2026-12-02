@@ -1,26 +1,30 @@
-# MONEY LOG v1.02 — Paquete corregido
+# MONEY LOG v1.03 — instalación y actualización
 
-## Publicación en GitHub Pages
-1. Extraer el ZIP.
-2. Copiar a la **raíz del repositorio** los seis archivos: `index.html`, `app.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, `icon.svg`. Los documentos `.md` son opcionales.
-3. En GitHub, confirmar y publicar los cambios. Comprobar que la rama usada en **Settings → Pages** es la que acabas de actualizar.
-4. Abrir `https://TUUSUARIO.github.io/TUREPOSITORIO/index.html?v=102r2` (cambiar TUUSUARIO y TUREPOSITORIO por los tuyos).
-5. En pantalla debe aparecer **MONEY LOG v1.02**, y cada sección debe tener botones redondos **i**. En Ajustes no debe existir «Ediciones».
+## Instalación en GitHub Pages
 
-## Si sigue saliendo la versión antigua
-- Comprobar en GitHub que los archivos nuevos se han subido, especialmente `app.js`, `styles.css` y `sw.js`.
-- Probar con el enlace con `?v=102r2` de arriba. Después, recarga forzada: `Ctrl+Shift+R` en ordenador.
-- Si persiste un Service Worker antiguo, puede desregistrarse desde las herramientas del navegador, apartado Application / Service Workers, **sin borrar el almacenamiento del sitio**.
-- **No pulses «Borrar datos del sitio»** ni borres `localStorage`/cookies sin exportar antes una copia JSON, porque allí viven tus datos financieros.
+1. Descarga y descomprime el ZIP.
+2. Sube **todos los archivos y carpetas** (no solo `index.html`) a la raíz del repositorio `JMRB92/MONEY-LOG` en la rama que publica GitHub Pages.
+3. Verifica que `index.html`, `app.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, `icon.svg` y los PNG se han sustituido.
+4. Abre `https://jmrb92.github.io/MONEY-LOG/index.html?v=103r1` (la ruta debe coincidir con la configuración real de GitHub Pages).
+5. Haz primero una copia completa JSON desde Más → Ajustes → Datos y seguridad. **Nunca borres los datos del navegador para forzar una actualización.**
 
-## Principales cambios
-- Se corrige el encabezado que seguía mostrando v1.01.
-- Desaparece por completo el bloque «Ediciones» de los Ajustes.
-- Se implementan ayudas ⓘ en cada sección, panel y campos de formularios.
-- Guía inicial disponible desde arriba a la derecha.
-- SW versión nueva, red primero, soporte offline y URL de publicación con anticaché.
-- Filtros completos, duplicación de movimientos, alertas 80/100 %, aportaciones a metas, pausa/reactivación de recurrentes, comparativa de ahorro y restauración JSON validada.
-- Conserva los datos de las anteriores versiones usando la misma clave de almacenamiento: `moneylog_v101`.
+Las copias de seguridad permanecen en el archivo descargado; los datos normales continúan en el navegador de cada dispositivo, bajo la clave `moneylog_v101`. No hay registro de usuario ni sincronización en la nube.
 
-## Privacidad y uso
-No se envía información a servidores. Todos los datos se almacenan en el navegador de este dispositivo. Usa **Informes → Descargar copia JSON** con regularidad. Las metas no modifican las cuentas y la moneda no se convierte automáticamente.
+## Cambios destacados
+
+- Navegación móvil de 5 accesos y menú Más.
+- Protección contra JSON manipulados, fechas incorrectas y datos incompatibles.
+- Escrituras protegidas frente a fallos y cambios procedentes de otra pestaña.
+- Vencimientos recurrentes confirmables, sin falsear el saldo por pagos previstos.
+- Historial de presupuestos mensuales y selector de mes.
+- Metas con historial y transferencias opcionales reales.
+- Estadísticas por mes y tabla accesible.
+- Filtros de fecha, deshacer borrados durante 30 segundos, exportación CSV reforzada.
+- Copias y restauración en el mismo apartado de Ajustes.
+- Iconos PWA PNG y caché v103-r1.
+
+## Comprobaciones y cautelas
+
+Ejecutar `npm test` con Node >= 20 verifica sintaxis y referencias de recursos. Las pruebas de Chromium realizadas sobre una página aislada (`test_smoke.py`, `test_regression.py` en carpeta `qa/`) suman 62 condiciones superadas. Para ejecutarlas localmente se necesita Python, Playwright y Chromium instalado.
+
+No se ha verificado el despliegue público, la instalación real de PWA ni Safari/iOS. Las pruebas de navegador del paquete usan un almacén local simulado por restricciones de red del entorno. **No se ha publicado automáticamente ningún commit en GitHub**.

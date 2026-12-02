@@ -1,78 +1,54 @@
-# MONEY LOG v1.02 (revisada) — Especificación técnica
+# MONEY LOG — Especificación técnica v1.03
 
-## 1. Objetivo y alcance
-PWA local, móvil y escritorio, íntegramente en español, para gestionar finanzas personales sin usuario, nube, sincronización ni conexiones bancarias. Incluye todas las funciones acordadas de la versión gratuita. No hay compras, bloqueos ni mensajes sobre ediciones de pago en la interfaz.
+Fecha: 2026-12-02. Aplicación de finanzas personales instalable, privada, sin cuenta de usuario ni backend. El código de la v1.03 reemplaza el de la v1.02 sin cambiar la clave principal de almacenamiento.
 
-## 2. Arquitectura
-- `index.html`: estructura semántica, menú, diálogos de ayuda y formularios, estructura de la PWA.
-- `styles.css`: diseño adaptable, modo claro y oscuro, indicadores de presupuesto y paneles.
-- `app.js`: estado, cálculos financieros, vistas, navegación, formularios, validaciones, datos, importación y exportación.
-- `sw.js`: caché de la versión con enfoque **red primero** para navegación y recursos, caché de respaldo para uso sin conexión. Cache `moneylog-v102-revisada-2`. Registra `updateViaCache: 'none'` y comprueba actualizaciones.
-- `manifest.webmanifest` e `icon.svg`: instalación como PWA con alcance relativo compatible con repositorios de GitHub Pages.
-- Sin dependencias externas, analítica, anuncios, registro ni llamadas a API. HTTPS en GitHub Pages.
+## Alcance funcional
 
-## 3. Persistencia y compatibilidad
-- Persiste en `localStorage` en la clave **`moneylog_v101`**, deliberadamente sin cambiarla para mantener los datos que guardaron las versiones v1.01 y v1.02.
-- Estructura principal: `accounts`, `transactions`, `categories`, `budgets`, `recurring`, `goals`, `settings`.
-- `accounts`: `id`, `name`, `opening` (saldo inicial).
-- `transactions`: `id`, `type` (`income`, `expense` o `transfer`), `amount`, `date`, `account`, `to` para transferencias, `category`, `note`, `recurringId` cuando corresponda.
-- `budgets`: `id`, `category`, `limit`; el límite se aplica a cada nuevo mes, por categoría.
-- `recurring`: `id`, `type`, `amount`, `account`, `category`, `note`, `frequency`, `next`, `anchorDay`, `active`; permite pausar y activar reglas. Solo se generan al abrir la aplicación, máximo 120 vencimientos por regla y apertura; evita duplicar el mismo vencimiento.
-- `goals`: `id`, `name`, `target`, `saved`, `history` de aportaciones. Los datos nuevos se agregan de forma compatible, sin eliminar los anteriores.
-- `settings`: `currency`, `theme`. Cambiar moneda solo afecta a la presentación: no convierte cantidades.
-- Los importes se redondean a dos decimales para mitigar errores acumulados de coma flotante. En una versión con contabilidad más exigente convendría almacenar céntimos enteros.
+- Inicio: saldo agregado, ingresos/gastos/ahorro, cuentas, últimos movimientos, aviso de presupuestos y recurrentes pendientes.
+- Movimientos: ingresos, gastos, transferencias, alta, edición, borrado (deshacer 30 s sin escrituras posteriores), duplicación, búsqueda y filtros de mes, fecha desde/hasta, categoría, cuenta y tipo.
+- Cuentas: saldo inicial, saldos calculados, creación/edición, bloqueo de borrado cuando hay operaciones/recurrentes relacionados.
+- Categorías: altas, renombrado en cascada, bajas protegidas y tipo ingreso/gasto. Categorías preexistentes migradas conservadoramente: Nómina se considera ingreso y las restantes gastos, salvo que el usuario indique lo contrario.
+- Presupuestos: límites mensuales, avisos 80 %/100 %, consulta de meses históricos y cambios de límite/categoría almacenados por mes en `budgetHistory`.
+- Recurrentes: reglas semanales/mensuales/anuales, pausa/reactivación, **confirmación u omisión manual de cada vencimiento**. No modifican el saldo hasta su confirmación. Se previenen vencimientos repetidos y se avisa de posibles duplicados manuales.
+- Metas: objetivo, aportaciones y correcciones con historial. La aportación puede ser meramente informativa o generar una transferencia real entre dos cuentas que el usuario elige.
+- Estadísticas: mes elegible, comparación con el anterior, tasa de ahorro, categorías, gráfico de seis meses y tabla de importes accesible.
+- Informes: CSV mensual con protección contra fórmulas e impresión/guardado a PDF en el navegador.
+- Ajustes y seguridad: apariencia, copia JSON completa, restauración validada con descarga de copia previa, borrado total con doble confirmación. El selector de moneda se ha desactivado; la moneda ya guardada se conserva para no simular cambios de divisa.
+- Guía inicial y botones de información contextuales por sección y controles que necesitan explicación.
 
-## 4. Reglas financieras
-- Saldo de cuenta: apertura + ingresos − gastos − transferencias enviadas + transferencias recibidas.
-- Transferencias no cuentan en ingresos ni gastos de los informes.
-- Ahorro mensual: ingresos − gastos. Tasa: (ingresos − gastos) / ingresos, si ingresos > 0.
-- Gasto por presupuesto: suma de gastos de esa categoría del mes vigente; aviso visual al 80 % y 100 %.
-- Metas: seguimiento *independiente*, no altera ninguna cuenta ni genera una transacción bancaria.
+## UX y navegación
 
-## 5. Módulos y experiencia de usuario
-1. **Inicio**: cuatro indicadores y ayuda ⓘ, botones rápidos, cuentas, recientes, guía inicial y aviso de presupuestos.
-2. **Movimientos**: alta, modificación, eliminación, duplicación, transferencias y filtros por mes, tipo, cuenta, categoría y texto.
-3. **Cuentas**: creación, cambios en nombre y saldo inicial, saldo derivado; elimina cuentas solo sin referencias.
-4. **Categorías**: etiquetas personalizadas, renombrado en cascada sobre operaciones/reglas/presupuestos; bloquea eliminación mientras existan referencias.
-5. **Presupuestos**: límite por categoría y aviso visual verde/amarillo/rojo.
-6. **Recurrentes**: reglas semanal/mensual/anual, ejecución al abrir, pausa/reactivación y seguimiento de siguiente fecha.
-7. **Metas**: importe objetivo, ahorrado, barras y registro de aportaciones manuales.
-8. **Estadísticas**: seis meses, gasto por categorías, tasa de ahorro y comparativa anterior.
-9. **Informes**: CSV separado por `;` con UTF-8 BOM, vista de impresión/Guardar como PDF y copia/restauración JSON.
-10. **Ajustes**: moneda, claro/oscuro, guía de inicio, copia y borrado con doble confirmación.
+Cinco destinos principales: Inicio, Movimientos, Presupuestos, Estadísticas y Más. En Más: Cuentas, Recurrentes, Metas, Categorías, Informes y Ajustes. En móviles, la barra principal pasa a ser una barra inferior. La versión Gratis/PRO no se anuncia en la interfaz.
 
-Todos los encabezados de sección, tarjetas principales y campos de formulario importantes contienen ayudas ⓘ con explicación de finalidad y modo de uso. La guía siempre está disponible en la cabecera. El apartado «Ediciones» está ausente de la interfaz.
+## Plataforma
 
-## 6. Validaciones e integridad
-- Cantidades positivas para movimientos, presupuestos y metas; transferencia obligatoriamente entre cuentas distintas.
-- No permite duplicar presupuestos por categoría ni nombres duplicados de categoría.
-- No permite eliminar cuentas o categorías con registros relacionados.
-- Restauración de JSON: estructura, cuentas, tipos de movimiento, importes, fechas, referencias entre cuentas, reglas, metas y presupuestos. Confirmación con resumen previo al reemplazo.
-- Guarda una copia JSON antes de una restauración o borrado. No existe recuperación automática fuera del dispositivo.
-- Salidas HTML escapan contenido aportado por usuario para reducir riesgos de inyección.
+HTML, CSS y JavaScript sin dependencias externas. PWA con manifest, Service Worker versionado `moneylog-v103-r1`, PNG de 192/512 px y Apple Touch Icon 180 px, más SVG. Recursos estáticos alojables en GitHub Pages (HTTPS). Caché de navegación con preferencia de red y respuesta offline; recursos precargados por versión. No se conectan cuentas bancarias ni se envían datos de uso.
 
-## 7. Reserva de funcionalidades para futura separación Gratis / PRO
-**Durante v1.02 todo está abierto y es gratis.** Propuesta de reparto, mantenida fuera de la interfaz hasta que el producto tenga un sistema de pago:
+## Modelo y migración
 
-| Gratis, manteniendo lo que ya existe | PRO para incorporar en el futuro |
-| --- | --- |
-| Ingresos, gastos, transferencias ilimitadas | Estadísticas avanzadas, escenarios y previsiones |
-| Cuentas, categorías y presupuestos | Importación bancaria CSV asistida |
-| Recurrentes y metas de ahorro | Gestión de deudas, préstamos y patrimonio |
-| Estadísticas básicas, evolución de 6 meses | Seguimiento avanzado de inversiones |
-| Informes CSV/PDF, copias y restauración JSON | Análisis avanzado de gastos y automatizaciones de clasificación |
-| Guía y ayudas, personalización, instalación PWA | Informes analíticos adicionales |
+- Clave de almacenamiento histórica: `moneylog_v101` **sin cambios** para conservar datos de v1.01 y v1.02.
+- Esquema lógico: `version`, `accounts[]`, `transactions[]`, `categories[]`, `categoryTypes{}`, `budgets[]`, `budgetHistory{}`, `recurring[]`, `goals[]`, `settings{}`.
+- Cantidades monetarias: números decimales normalizados a dos decimales al introducirlos. Los totales y saldos se calculan a partir de saldos iniciales y movimientos. No se generan datos ficticios.
+- Restauración: JSON estricto (referencias a cuentas existentes, fechas ISO reales, IDs no repetidos, tipos válidos, importes finitos, relaciones y estructura). Los datos anteriores se ofrecen como archivo de respaldo antes del reemplazo.
+- Persistencia: guardado de un snapshot JSON completo mediante `localStorage.setItem`. Ante error se revierte al último snapshot persistido y se informa; ante detección de cambio externo en otra pestaña se rechaza la escritura obsoleta. `storage` actualiza la vista en pestañas secundarias.
+- Recuperación: si los datos iniciales están corruptos, se bloquean escrituras y se ofrece descargar la representación original y restaurar una copia externa.
+- Sincronización o colaboración: no existe; no deben editarse los mismos registros simultáneamente en dos pestañas.
 
-Con una aplicación 100 % estática y local, **un desbloqueo de pago solo local no sería seguro**. Antes de cobrar por PRO será necesario decidir una forma legítima de licencias o aceptar expresamente que un desbloqueo local puede eludirse. No hay pasarela, verificación ni claves en esta versión.
+## Seguridad
 
-## 8. Limitaciones conocidas
-- Un mismo dispositivo/navegador es el único almacén de datos; borrar datos del sitio puede eliminar todos los registros. El modo privado puede impedir su persistencia.
-- `localStorage` tiene límites de capacidad. No conviene almacenar millones de movimientos sin migrar a IndexedDB.
-- PDF mediante cuadro de impresión; no se genera por servidor.
-- Service Worker e instalación PWA requieren HTTPS o localhost, pero la página base se puede abrir directamente para uso básico.
-- No hay tasas de cambio ni sincronización ni conexión bancaria.
-- Los recurrentes no se ejecutan en segundo plano cuando la app está cerrada.
-- En algunas plataformas pueden existir limitaciones al instalar PWA con icono SVG; se podría añadir icono PNG en otra actualización.
+Política CSP básica `script-src 'self'`, escape HTML para texto, fechas estrictas, validación profunda al restaurar y al guardar, mitigación de fórmulas CSV, sin código remoto ni cuentas. No incorpora cifrado a nivel de aplicación ni una contraseña de acceso: quien acceda al perfil del navegador puede ver los datos locales.
 
-## 9. Nota de despliegue y caché
-Subir **todos** los archivos extraídos del ZIP a la raíz del repositorio (no el ZIP solo). Comprobar que `index.html`, `app.js`, `styles.css` y `sw.js` se han reemplazado. GitHub Pages debe publicar desde la rama `main` o la carpeta elegida. Para escapar de la caché antigua al abrir, acceder a `.../index.html?v=102r2` y recargar. El nuevo SW utilizará red primero para próximas actualizaciones. **No borrar datos del sitio ni restablecer almacenamiento** antes de exportar JSON: eso eliminaría los movimientos guardados.
+## Plan gratuito y PRO (reservado, no implementado)
+
+**Gratis (permanente para funciones existentes)**: todas las opciones enumeradas de v1.03, cuentas, movimientos y presupuestos ilimitados, metas, recurrentes, estadísticas, exportación JSON/CSV e impresión PDF, PWA.
+
+**PRO futuro, solo nuevas capacidades**: forecasting avanzado, planificación de préstamos y deudas, patrimonio e inversiones, importación asistida y reconciliación de extractos CSV y modelos analíticos avanzados. No existen pagos, activaciones, bloqueos ni etiquetas PRO en la interfaz. Cualquier decisión futura debe preservar los datos y las funcionalidades históricas gratuitas.
+
+## Verificación y límites
+
+- `node --check app.js` y `node --check sw.js` ejecutados.
+- 25 comprobaciones funcionales de interfaz + 37 de regresión en Chromium, con datos ficticios y navegador aislado, superadas. Se comprobaron migración desde esquema anterior, cuentas, movimientos, transferencia entre cuentas, filtros, presupuestos, metas, recurrentes, invalidación de JSON malicioso, fechas, CSV, guardado fallido, conflicto de pestañas y deshacer.
+- No se ha podido probar una navegación HTTP/HTTPS real en el navegador del entorno porque las peticiones están bloqueadas por la infraestructura. Por tanto **NO está certificado** el ciclo de instalación/actualización/offline del Service Worker en GitHub Pages, ni Safari/iOS, ni accesibilidad WCAG completa.
+- IndexedDB **no está implementado**: se conserva `localStorage` para evitar riesgos de migración, con control de errores y copias. Antes de confiar grandes volúmenes o datos financieros críticos, probar una migración transaccional a IndexedDB con respaldo e importar/exportar grandes archivos.
+- El protocolo de concurrencia detecta cambios y reduce sobrescrituras; no constituye un bloqueo atómico entre escrituras estrictamente simultáneas. Evitar la edición paralela.
+- PDF se obtiene mediante ventana de impresión; no se genera un PDF descargable directamente sin intervención del navegador.
