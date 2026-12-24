@@ -5,7 +5,7 @@ const html=read('index.html'), app=read('app.js'), sw=read('sw.js');
 const manifest=JSON.parse(read('manifest.webmanifest'));
 for(const file of ['index.html','app.js','styles.css','sw.js','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png'])assert(existsSync(file),`Falta ${file}`);
 assert(html.includes('v1.03') && app.includes("const VERSION = '1.03'"),'Versiones no coinciden');
-assert(sw.includes('moneylog-v103-r1'),'La caché no corresponde a esta versión');
+assert(sw.includes('moneylog-v103-r2-scope'),'La caché no corresponde a la versión aislada de esta aplicación');
 assert(html.includes('Content-Security-Policy'),'Falta CSP');
 assert(!html.includes('Ediciones'),'El apartado Ediciones no debe volver');
 assert(!html.includes('MONEY LOG PRO'),'El plan PRO debe permanecer oculto en UI');
